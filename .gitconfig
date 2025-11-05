@@ -1,0 +1,14 @@
+[user]
+	name = parth-io
+	email = 67057645+parth-io@users.noreply.github.com
+[push]
+	autoSetupRemote = true
+[core]
+	editor = lvim
+	autocrlf = input
+[url "https://invent.kde.org/"]
+	insteadOf = kde:
+[url "ssh://git@invent.kde.org/"]
+	pushInsteadOf = kde:
+[init]
+	defaultBranch = main
