@@ -4,9 +4,15 @@
 -- Forum: https://www.reddit.com/r/lunarvim/
 -- Discord: https://discord.com/invite/Xb9B4Ny
 
+-- Add Mason binaries to PATH
+vim.env.PATH = vim.env.PATH .. ":" .. vim.fn.expand("~/.local/share/lvim/mason/bin")
+require("lvim.lsp.manager").setup("clojure_lsp")
+
 -- set up for Conjure
 vim.g.maplocalleader = ","
 
+-- lvim.lsp.automatic_servers_installation = true
+lvim.lsp.installer.setup.automatic_installation = true 
 -- Use clang-format explicitly
 lvim.format_on_save.enabled = true
 
@@ -27,20 +33,20 @@ local linters = require "lvim.lsp.null-ls.linters"
 -- ===========================================
 --  LSP: Use clangd, but disable its formatting
 -- ===========================================
-require("lvim.lsp.manager").setup("clangd", {
-    cmd = {
-        "clangd",
-        "--background-index",
-        "--clang-tidy",
-        "--fallback-style=none",
-        "--offset-encoding=utf-8", -- ✅ force consistent encoding with clang-format
-    },
-    on_attach = function(client, bufnr)
-        -- disable clangd formatting
-        client.server_capabilities.documentFormattingProvider = false
-        client.server_capabilities.documentRangeFormattingProvider = false
-    end,
-})
+-- require("lvim.lsp.manager").setup("clangd", {
+--     cmd = {
+--         "clangd",
+--         "--background-index",
+--         "--clang-tidy",
+--         "--fallback-style=none",
+--         "--offset-encoding=utf-8", -- ✅ force consistent encoding with clang-format
+--     },
+--     on_attach = function(client, bufnr)
+--         -- disable clangd formatting
+--         client.server_capabilities.documentFormattingProvider = false
+--         client.server_capabilities.documentRangeFormattingProvider = false
+--     end,
+-- })
 
 -- =====================================================
 --  Formatter: Use clang-format via null-ls (respects .clang-format)
@@ -68,22 +74,22 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 -- lvim.keys.normal_mode["<leader>cf"] = ":lua vim.lsp.buf.format({ async = true })<CR>"
 
 -- Setup the Markdown LSP
-require("lvim.lsp.manager").setup("marksman", {
-    filetypes = { "markdown" },
-    settings = {
-        -- Marksman-specific settings, if desired.
-        -- For example, you might pass something like:
-        --   marksman = { -- … your settings }
-    },
-})
+-- require("lvim.lsp.manager").setup("marksman", {
+--     filetypes = { "markdown" },
+--     settings = {
+--         -- Marksman-specific settings, if desired.
+--         -- For example, you might pass something like:
+--         --   marksman = { -- … your settings }
+--     },
+-- })
 
-formatters.setup {
-    {
-        command = "prettier",
-        filetypes = { "markdown" },
-        extra_args = { "--prose-wrap", "always", "--print-width", "80" },
-    },
-}
+-- formatters.setup {
+--     {
+--         command = "prettier",
+--         filetypes = { "markdown" },
+--         extra_args = { "--prose-wrap", "always", "--print-width", "80" },
+--     },
+-- }
 
 linters.setup {
     {
@@ -92,6 +98,20 @@ linters.setup {
         args = { "--stdin" },
     },
 }
+
+-- formatters.setup {
+--     {
+--         command = "yamlfmt",
+--         filetypes = { "yaml" },
+--     },
+-- }
+
+-- linters.setup {
+--     {
+--         command = "yamllint",
+--         filetypes = { "yaml" },
+--     },
+-- }
 
 lvim.plugins = {
     -- Other plugins you might have
@@ -199,6 +219,25 @@ vim.keymap.set('n', '<leader>sp', '<cmd>lua require("spectre").open_file_search(
     desc = "Search on current file"
 })
 
+-- Reload current Clojure namespace + run rich-comment-tests
+vim.keymap.set("n", "<leader>rt", function()
+  local conjure = require("conjure")
+  local cmd = "(do (require *ns* :reload) (com.mjdowney.rich-comment-tests/run-ns-tests! *ns*))"
+  conjure.eval({ code = cmd })
+end, { desc = "Reload namespace and run rich-comment-tests" })
+
+vim.keymap.set("n", "<leader>wt", function()
+  local cmd = "(do (require (symbol (name *ns*)) :reload) " ..
+              "(com.mjdowney.rich-comment-tests/run-ns-tests! *ns*))"
+  vim.fn["conjure#eval"](cmd)
+end, { desc = "Reload namespace and run rich-comment-tests" })
+
+vim.keymap.set("n", "<leader>qt", function()
+  local conjure = require("conjure")
+  local cmd = "(do (require (symbol (name *ns*)) :reload) " ..
+              "(com.mjdowney.rich-comment-tests/run-ns-tests! *ns*))"
+  conjure.eval({ code = cmd })
+end, { desc = "Reload namespace and run rich-comment-tests" })
 -- local luasnip = require("luasnip")
 --
 -- -- Load friendly-snippets
